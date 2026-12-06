@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mara hotel and wildebeest map</title>
+<style>
+  :root { --bg:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --line:#e3e2de; --accent:#2a78d6; --warn:#fff6e5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --line:#3a3a38; --accent:#6aa8f0; --warn:#2b2418; }
+  }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; } h2 { font-size:1.2rem; margin:32px 0 8px; }
+  p, li { color:var(--ink); } .sub { color:var(--ink2); margin-top:0; }
+  a { color:var(--accent); } img { max-width:100%; height:auto; border:1px solid var(--line); border-radius:6px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:16px 0; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .card b { display:block; margin-bottom:4px; }
+  .note { background:var(--warn); border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+  figcaption { color:var(--ink2); font-size:.9rem; margin:4px 0 16px; } footer { color:var(--ink2); font-size:.85rem; margin-top:32px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Masai Mara hotel and wildebeest movement</h1>
+  <p class="sub">A student project looking at whether The Ritz-Carlton, Masai Mara Safari Camp sits in an area used by wildebeest.
+  The claim that the camp "blocks migration" is treated as a hypothesis to examine, not a fact.</p>
+
+  <div class="note"><b>Read this first.</b> Both animal datasets end <b>before the camp opened (15 August 2025)</b>. They show how
+  collared wildebeest used the area beforehand. They cannot show any effect of the hotel. The results show overlap and proximity,
+  not proof of harm.</div>
+
+  <div class="cards">
+    <div class="card"><b><a href="map.html">Date map</a></b>GPS heatmaps by month and year for two datasets, with a slider, hotel rings at 1, 5 and 10 km, and live counts near the hotel. About 10 MB, so it may take a moment to load.</div>
+    <div class="card"><b><a href="optimizer.html">Site optimizer</a></b>Ranks 2,513 candidate 1 km sites with weights you can change, and shows where the real hotel falls.</div>
+  </div>
+
+  <h2>What the data shows</h2>
+  <ul>
+    <li>Near the hotel is a small part of the animals' movement: about <b>1.5%</b> (2010-13) and <b>4.2%</b> (2019-23) of animal-days fall within 10 km.</li>
+    <li>The migratory herds (2019-23) come near mostly in <b>July to September</b>, when about 13-15% of animal-days are within 10 km.</li>
+    <li>The hotel's cell is above the typical use level for the migratory herds (about the 78th-88th percentile), and not clearly different from typical for the resident animals.</li>
+    <li>In the optimizer, the hotel ranks near the bottom under default weights (better than about 3% of sites) because it is next to a river and in a busier-than-average cell. It only ranks well when access to existing lodges is weighted very heavily. The factors and weights are my choices, so this is a model of those assumptions, not a verdict.</li>
+  </ul>
+
+  <figure><img src="img/overlap_by_month.png" alt="Share of animal-days within 5 and 10 km of the hotel by calendar month, for two datasets"><figcaption>Share of animal-days with a fix near the hotel, by calendar month.</figcaption></figure>
+  <figure><img src="img/hotel_density_percentile.png" alt="Hotel density percentile compared with the study area and the area animals used"><figcaption>Hotel's density percentile, with 95% intervals from resampling animals.</figcaption></figure>
+  <figure><img src="img/density_maps.png" alt="Density maps for both datasets with the hotel marked"><figcaption>Where each dataset's animals spent time (percentile within the study area).</figcaption></figure>
+  <figure><img src="img/optimizer_sensitivity.png" alt="Hotel's rank under 5000 random weightings and on each factor alone"><figcaption>How the hotel's rank changes with the weights.</figcaption></figure>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>Collars cover a small sample of animals (15 and 57), placed in particular places. The 2010-13 animals are resident herds, not the Serengeti migration.</li>
+    <li>The hotel pin is a manual Google Maps point and sits within about 100 m of the reserve boundary and the Kenya-Tanzania border.</li>
+    <li>"Low wildlife use" in the optimizer means no collared animals were recorded there, which may only reflect where collars were placed.</li>
+    <li>The optimizer ignores borders, land rules, slope and land cover, so its best sites are not building recommendations.</li>
+    <li>Post-opening tracking data (after August 2025) is needed to test any effect of the camp. None was found publicly.</li>
+  </ul>
+
+  <h2>Data and credits</h2>
+  <ul>
+    <li>Stabach et al. (2020), white-bearded wildebeest in Kenya, Movebank Data Repository (CC0).</li>
+    <li>Masolele et al., migratory Serengeti wildebeest GPS 2019-2023, Dryad (CC0).</li>
+    <li>Masai Mara National Reserve boundary: UNEP-WCMC and IUCN, Protected Planet (WDPA).</li>
+    <li>Rivers, roads, lodges, airstrips: &copy; OpenStreetMap contributors (ODbL). Map tiles: Esri.</li>
+  </ul>
+  <footer>Code and method are in the project repository (src/ folder and README).</footer>
+</main>
+</body>
+</html>

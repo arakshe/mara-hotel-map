@@ -1,0 +1,9 @@
+geopandas
+shapely
+rasterio==1.4.3
+folium
+pandas
+scikit-learn
+matplotlib
+requests
+osmnx
