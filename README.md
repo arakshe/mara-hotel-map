@@ -1,6 +1,6 @@
 # Masai Mara hotel and wildebeest movement
 
-A student project asking whether The Ritz-Carlton, Masai Mara Safari Camp (opened 15 August 2025) sits in an area used
+A project asking whether The Ritz-Carlton, Masai Mara Safari Camp (opened 15 August 2025) sits in an area used
 by wildebeest. The claim that the camp "blocks migration" is treated as a **hypothesis to examine, not a fact**.
 
 **Live site:** the GitHub Pages link for this repository (served from `docs/`).
