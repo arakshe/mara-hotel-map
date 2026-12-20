@@ -1,5 +1,7 @@
 # Masai Mara hotel and wildebeest movement
 
+open https://arakshe.github.io/mara-hotel-map/
+
 [![tests](https://github.com/arakshe/mara-hotel-map/actions/workflows/tests.yml/badge.svg)](https://github.com/arakshe/mara-hotel-map/actions/workflows/tests.yml)
 
 A project asking whether The Ritz-Carlton, Masai Mara Safari Camp (opened 15 August 2025) sits in an area used
