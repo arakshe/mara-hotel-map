@@ -1,5 +1,7 @@
 # Masai Mara hotel and wildebeest movement
 
+[![tests](https://github.com/arakshe/mara-hotel-map/actions/workflows/tests.yml/badge.svg)](https://github.com/arakshe/mara-hotel-map/actions/workflows/tests.yml)
+
 A project asking whether The Ritz-Carlton, Masai Mara Safari Camp (opened 15 August 2025) sits in an area used
 by wildebeest. The claim that the camp "blocks migration" is treated as a **hypothesis to examine, not a fact**.
 
@@ -25,6 +27,9 @@ by wildebeest. The claim that the camp "blocks migration" is treated as a **hypo
   it is next to a river and in a busier-than-average cell; it ranks well only if existing-lodge access dominates.
   Factors and weights are the author's choices.
 
+Every number above is written by the code to `outputs/results.json` (steps 05 and 06), so each one can be traced
+back to the script that produced it.
+
 ## Data (all open licences)
 - Stabach et al. (2020), white-bearded wildebeest in Kenya, Movebank Data Repository, CC0. 15 resident Mara animals, 2010-13.
 - Masolele et al., migratory Serengeti wildebeest GPS, Dryad, CC0. 57 animals, 2019-23.
@@ -34,31 +39,64 @@ by wildebeest. The claim that the camp "blocks migration" is treated as a **hypo
 ## Reproduce it
 Raw data is not stored in the repo (it is large and belongs to its original sources), so some downloads are needed.
 
+**1. Set up** (Python 3.11 or 3.12):
+
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt     # Python 3.11
-.venv/bin/python src/00_download_movebank.py                            # 2010-13 GPS (automatic, ~49 MB)
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip install -r requirements.txt
 ```
 
-Two downloads are **manual** (their sites block scripted downloads):
+**2. Two manual downloads** (their sites block scripted downloads):
 1. **Reserve boundary:** from protectedplanet.net, search "Masai Mara", download the shapefile. Unzip it, and unzip any
-   nested `*_shp_0.zip` into `data/raw/wdpa/`. Then run `src/01b_wdpa_reserve.py`.
+   nested `*_shp_0.zip` into `data/raw/wdpa/`.
 2. **2019-23 GPS:** from the Dryad page for doi:10.5061/dryad.rn8pk0ps8 click Download dataset and unzip it into
    `data/raw/dryad_wildebeest_2019_2023/`.
 
-Then run, in order (all from the project folder):
+**3. Run everything:**
 
-| Script | What it does |
-|---|---|
-| `01_hotel_location.py -1.555882 35.031027` | saves the hotel point (manual Google Maps pin; OSM has no entry) |
-| `01b_wdpa_reserve.py` | extracts the reserve polygon from the WDPA download |
-| `02_osm_layers.py` | downloads OSM roads, waterways, lodges, airstrips (tiled; public servers can be slow, about an hour) |
-| `03_clean.py`, `03b_clean_dryad.py` | clean both GPS datasets (UTM 36S to WGS84, dates, Mara animals only) |
-| `04_map.py` | builds the date map (`outputs/map.html`) |
-| `05_overlap.py` | proximity tables, density percentile vs comparison areas, bootstrap over animals, charts |
-| `06_optimizer.py` | suitability score, ranking, weight sensitivity, `outputs/optimizer.html` |
+```bash
+.venv/bin/python run_all.py              # all steps, in order; stops at the first failure
+.venv/bin/python run_all.py --from 04    # resume or re-run from a step
+.venv/bin/python run_all.py --list       # show the steps
+```
+
+| Step | Script | What it does |
+|---|---|---|
+| 00 | `00_download_movebank.py` | downloads the 2010-13 GPS data (automatic, ~49 MB) |
+| 01 | `01_hotel_location.py` | saves the hotel point (manual Google Maps pin in `common.py`; pass `LAT LON` to override) |
+| 01b | `01b_wdpa_reserve.py` | extracts the reserve polygon from the WDPA download |
+| 02 | `02_osm_layers.py` | downloads OSM roads, waterways, lodges, airstrips (tiled; public servers are slow, about an hour) |
+| 03 | `03_clean.py` | cleans the 2010-13 data: Mara animals only, Movebank outliers and duplicates removed, implausible speeds flagged |
+| 03b | `03b_clean_dryad.py` | cleans the 2019-23 data: UTM 36S to WGS84, day/month/year dates, duplicates removed |
+| 04 | `04_map.py` | builds the date map (`outputs/map.html`) |
+| 05 | `05_overlap.py` | proximity tables, density percentile vs comparison areas, bootstrap over animals, charts |
+| 06 | `06_optimizer.py` | suitability score, ranking, weight sensitivity, `outputs/optimizer.html` |
 
 Copy the finished `outputs/map.html`, `optimizer.html` and charts into `docs/` to refresh the site.
 Hotel coordinates are a manual pin: check them yourself on a real map.
+
+## Project structure
+
+```
+src/
+  common.py        shared paths, constants (CRS, radii, hotel pin), loaders, chart and map styling
+  geo.py           spatial functions: grid, distances, per-animal density surfaces, proximity summaries
+  00_ ... 06_*.py  pipeline steps; each has a main() and can be run on its own
+  templates/       JavaScript, CSS and HTML injected into the interactive maps
+tests/             unit tests for geo.py and common.py
+run_all.py         runs the pipeline in order
+docs/              the published site (GitHub Pages)
+```
+
+## Tests
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+```
+
+The tests check the core calculations on small hand-made inputs: distances, grid cells, the animal-day rule, equal
+weighting of animals in density surfaces, and speed between fixes. They run automatically on every push (GitHub Actions).
 
 ## Limitations
 - Collars cover a small sample, placed in particular places. The 2010-13 animals are resident herds, not the Serengeti migration.
@@ -67,4 +105,6 @@ Hotel coordinates are a manual pin: check them yourself on a real map.
 - Density percentiles depend on the comparison area chosen; both a wide study area and the animals' used area are reported.
 - Optimizer "low wildlife use" means no collared animals recorded there. It ignores borders, land rules, slope and land cover,
   so top-ranked cells are not building recommendations.
+- Fixes implying a speed above 15 km/h are flagged (`suspect_speed`) in the 2010-13 data but kept, so the results above
+  include them.
 - The Masolele timestamps have no stated time zone (treated as UTC); the 2010-13 collars sampled hourly by day and every 3 hours at night.

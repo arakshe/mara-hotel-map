@@ -1,9 +1,11 @@
-geopandas
-shapely
-rasterio==1.4.3
-folium
-pandas
-scikit-learn
-matplotlib
-requests
-osmnx
+# Pinned so the analysis reproduces exactly. Tested with Python 3.11 and 3.12.
+folium==1.0.0
+geopandas==1.2.1
+matplotlib==3.11.2
+numpy==2.4.6
+osmnx==2.1.2
+pandas==3.1.2
+pyogrio==0.13.0
+requests==2.34.2
+scipy==1.17.1
+shapely==2.2.0

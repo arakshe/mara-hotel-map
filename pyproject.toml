@@ -1,0 +1,9 @@
+[project]
+name = "mara-hotel-map"
+version = "1.0.0"
+description = "Does the Ritz-Carlton Masai Mara Safari Camp sit in an area used by wildebeest? GPS overlap analysis."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
