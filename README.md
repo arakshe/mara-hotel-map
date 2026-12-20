@@ -75,6 +75,19 @@ python3 -m venv .venv
 Copy the finished `outputs/map.html`, `optimizer.html` and charts into `docs/` to refresh the site.
 Hotel coordinates are a manual pin: check them yourself on a real map.
 
+## Viewing the results
+After `run_all.py` finishes, everything is in `outputs/`:
+- `map.html` and `optimizer.html`: open in a browser (Mac: `open outputs/map.html`)
+- `*.png`: the charts
+- `results.json`: the headline numbers quoted in Findings
+
+## Troubleshooting
+- **"Could not find a version that satisfies the requirement"**: your `.venv` uses Python older than 3.11.
+  Delete it (`rm -rf .venv`) and recreate it with Python 3.11 or 3.12.
+- **`pyproj` fails to build ("proj executable not found")**: install only ready-made packages with
+  `.venv/bin/pip install --only-binary=:all: -r requirements.txt`.
+- **A step fails partway**: fix the cause, then resume with `python run_all.py --from <step>`.
+
 ## Project structure
 
 ```
